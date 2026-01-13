@@ -21,7 +21,6 @@
             <div style="display: flex; gap: 10px; font-size: 12px; color: #95a5a6; margin-bottom: 15px;">
                 <span>📅 Created: {{ entry.created_at|date:"M d, Y" }}</span>
                 <span>✏️ Updated: {{ entry.updated_at|date:"M d, Y" }}</span>
-                <span>📝 Tasks: {{ entry.tasks.count }}</span>
             </div>
             <div style="display: flex; gap: 10px;">
                 <a href="{% url 'planner:detail' entry.pk %}" class="btn" style="font-size: 12px; padding: 6px 12px;">View</a>

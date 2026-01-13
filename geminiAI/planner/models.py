@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 
 class PlannerEntry(models.Model):
     title = models.CharField(max_length=200)
@@ -6,15 +7,13 @@ class PlannerEntry(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Planner Entry'
+        verbose_name_plural = 'Planner Entries'
+
     def __str__(self):
         return self.title
     
-class Task(models.Model):
-    planner_entry = models.ForeignKey(PlannerEntry, related_name='tasks', on_delete=models.CASCADE)
-    name = models.CharField(max_length=200)
-    is_completed = models.BooleanField(default=False)
-
-    def __str__(self):
-        return self.name
-    
-    
+    def get_absolute_url(self):
+        return reverse('planner:detail', kwargs={'pk': self.pk})
