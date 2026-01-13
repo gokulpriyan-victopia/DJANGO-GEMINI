@@ -1,0 +1,354 @@
+{% extends 'todo/base.html' %}
+
+{% block title %}Task List - Todo Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+  }
+
+  .task-card {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 25px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .task-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: #667eea;
+  }
+
+  .task-card.status-pending::before {
+    background: #ffc107;
+  }
+
+  .task-card.status-in_progress::before {
+    background: #17a2b8;
+  }
+
+  .task-card.status-completed::before {
+    background: #28a745;
+  }
+
+  .task-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .task-title {
+    font-size: 1.4em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+    word-wrap: break-word;
+  }
+
+  .task-description {
+    color: #666;
+    margin-bottom: 15px;
+    line-height: 1.6;
+    max-height: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .task-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-pending {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .status-in_progress {
+    background: #d1ecf1;
+    color: #0c5460;
+  }
+
+  .status-completed {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .task-date {
+    font-size: 0.85em;
+    color: #999;
+  }
+
+  .task-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .task-actions .btn {
+    padding: 8px 16px;
+    font-size: 0.9em;
+    flex: 1;
+    text-align: center;
+    min-width: 70px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .empty-state-icon {
+    font-size: 5em;
+    margin-bottom: 20px;
+  }
+
+  .empty-state h2 {
+    color: #666;
+    margin-bottom: 15px;
+  }
+
+  .empty-state p {
+    color: #999;
+    margin-bottom: 25px;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .page-header > div {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .page-header h2 {
+    color: #333;
+    font-size: 2em;
+    margin: 0;
+  }
+
+  .task-count {
+    background: #667eea;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  /* AI Insights Styles */
+  .ai-insights-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 30px;
+    color: white;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 1.3em;
+    font-weight: 600;
+  }
+
+  .ai-icon {
+    font-size: 1.5em;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+  }
+
+  .ai-summary {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 1.05em;
+    line-height: 1.6;
+    backdrop-filter: blur(10px);
+  }
+
+  .ai-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .ai-box {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+  }
+
+  .ai-box h4 {
+    font-size: 1.1em;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-box ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .ai-box li {
+    padding: 8px 0;
+    padding-left: 25px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .ai-box li:before {
+    content: "✨";
+    position: absolute;
+    left: 0;
+  }
+
+  .ai-error {
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    color: #856404;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ai-loading {
+    text-align: center;
+    padding: 20px;
+    color: white;
+    font-style: italic;
+  }
+
+  @media (max-width: 768px) {
+    .ai-content {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>📋 All Tasks</h2>
+    <span class="task-count"
+      >{{ tasks|length }} Task{{ tasks|length|pluralize }}</span
+    >
+  </div>
+  {% if tasks %}
+  <a href="?prioritize=1" class="btn btn-primary">🤖 Prioritize Tasks with AI</a>
+  {% endif %}
+</div>
+
+<!-- AI Prioritization Result -->
+{% if ai_response %}
+<div class="ai-insights-section">
+  <div class="ai-header">
+    <div class="ai-icon">🤖</div>
+    <h3>AI Prioritized Task Order</h3>
+  </div>
+
+  <div class="ai-summary">
+    <pre style="white-space: pre-wrap; font-family: inherit; line-height: 1.8;">{{ ai_response }}</pre>
+  </div>
+  <a href="{% url 'task-list' %}" class="btn btn-secondary" style="margin-top: 15px;">✖️ Clear Prioritization</a>
+</div>
+{% endif %}
+
+{% if tasks %}
+<div class="task-grid">
+  {% for task in tasks %}
+  <div class="task-card status-{{ task.status }}">
+    <h3 class="task-title">{{ task.title }}</h3>
+
+    <div class="task-meta">
+      <span class="status-badge status-{{ task.status }}">
+        {% if task.status == 'pending' %}⏳ Pending
+        {% elif task.status == 'in_progress' %}🔄 In Progress
+        {% else %}✅ Completed{% endif %}
+      </span>
+      <span class="task-date">🗓️ {{ task.created_at|date:"M d, Y" }}</span>
+    </div>
+
+    {% if task.description %}
+    <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+    {% else %}
+    <p class="task-description" style="font-style: italic; color: #aaa">
+      No description provided
+    </p>
+    {% endif %}
+
+    <div class="task-actions">
+      <a href="{% url 'task-detail' task.pk %}" class="btn btn-primary"
+        >👁️ View</a
+      >
+      <a href="{% url 'task-update' task.pk %}" class="btn btn-warning"
+        >✏️ Edit</a
+      >
+      <a href="{% url 'task-delete' task.pk %}" class="btn btn-danger"
+        >🗑️ Delete</a
+      >
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-state-icon">📭</div>
+  <h2>No Tasks Yet!</h2>
+  <p>Start organizing your work by creating your first task.</p>
+  <a href="{% url 'task-create' %}" class="btn btn-primary"
+    >➕ Create Your First Task</a
+  >
+</div>
+{% endif %} {% endblock %}

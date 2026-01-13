@@ -1,19 +1,26 @@
 from django.db import models
 from django.urls import reverse
 
-class PlannerEntry(models.Model):
+class Task(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('in_progress', 'In Progress'),
+        ('completed', 'Completed'),
+    ]
+    
     title = models.CharField(max_length=200)
-    description = models.TextField()
+    description = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ['-created_at']
-        verbose_name = 'Planner Entry'
-        verbose_name_plural = 'Planner Entries'
+        verbose_name = 'Task'
+        verbose_name_plural = 'Tasks'
 
     def __str__(self):
         return self.title
     
     def get_absolute_url(self):
-        return reverse('planner:detail', kwargs={'pk': self.pk})
+        return reverse('task-detail', kwargs={'pk': self.pk})
